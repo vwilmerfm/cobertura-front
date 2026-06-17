@@ -1,0 +1,106 @@
+<filtro-cobertura />
+<div class="cobertura-grid"
+     [class.sin-panel]="!mostrarIndicadores"
+     [style.grid-template-columns]="mostrarIndicadores ? '1fr 3fr' : '1fr'">
+
+  @if (mostrarIndicadores) {
+    <section class="cuadrante cuadrante-metricas">
+      <h3>Indicadores</h3>
+      <app-avance-porcentaje />
+ <!--  <table class="tabla-resumen">
+  <tr>
+    <td class="col-titulo">Total Planificados</td>
+    <td class="col-valor">{{ sumPlanif() }}</td>
+  </tr>
+  <tr>
+    <td class="col-titulo">Total avance</td>
+    <td class="col-valor">{{ sumAvance() }}</td>
+  </tr></table>--> 
+      <app-estado-uc />
+    </section>
+  }
+
+  <section class="cuadrante cuadrante-mapa"
+           [style.grid-column]="mostrarIndicadores ? '' : '1 / -1'">
+    <div class="mapa-header">
+      <h3>Mapa</h3>
+      <div class="mapa-header-actions">
+      <!--  <button 
+          class="btn-ver-tabla" 
+          [class.btn-habilitado]="puedeVerRegistrosTabla()"
+          [disabled]="!puedeVerRegistrosTabla()"
+          (click)="abrirTablaRegistros()" 
+          [title]="puedeVerRegistrosTabla() ? 'Ver registros en tabla' : 'Seleccione un área o sector para ver registros'">
+          📋 Ver registros
+        </button>
+      -->
+        <button class="btn-toggle-panel"
+          (click)="toggleIndicadores()"
+          [title]="mostrarIndicadores ? 'Ocultar indicadores' : 'Mostrar indicadores'">
+          {{ mostrarIndicadores ? '◀ Ocultar' : '▶ Indicadores' }}
+        </button>
+      </div>
+    </div>
+    <div class="mapa-wrap">
+      <app-mapa
+        [capas]="capasMapa()"
+        [zoomA]="zoomCapaMapa()"
+        [conteosPorTipo]="conteosPorTipo()"
+        (reset)="resetearFiltros()"
+        (puntoClick)="onMapPredioClick($event)"
+        (filtroEstadoChange)="estadoPinFiltro.set($event)"
+      />
+    </div>
+  </section>
+</div>
+
+<!-- Modal tabla registros -->
+<!--@if (mostrarModal) {
+  <div class="modal-overlay" (click)="mostrarModal = false">
+    <div class="modal-panel" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <span class="modal-title">Registros</span>
+        <button class="modal-close" (click)="mostrarModal = false">✕</button>
+      </div>-->
+     <!--  @if(isMostrarTabla()==true){-->
+
+     <!--  <div class="modal-panel">-->
+      @if (mostrarIndicadores) {
+         @if (mostrarIndicadores && mostrarTablaYBuscador()) {
+        <div class="modal-footer">
+           <div class="search-container">
+          <input 
+            type="text" 
+            class="search-input" 
+            placeholder="🔍 Buscar en la tabla..." 
+            (input)="onSectorSearch($any($event.target).value)"
+          />
+        </div >
+           @if (mostrarBotonGraficar()) {
+          <button class="btn-graficar-todas" (click)="graficarTodasLasParcelas()" title="Graficar todas las parcelas en el mapa">
+            <i class="bi bi-geo-fill"></i> Graficar Parcelas
+          </button> 
+           }
+           <button class="btn-exportar-excel" (click)="exportarRegistrosExcel()" title="Exportar registros a Excel">
+            <i class="bi bi-file-earmark-excel"></i> Excel
+          </button>
+        </div>
+        <div  class="modal-panel"> 
+       
+
+        <app-data-table
+          [columns]="sectorColDefs()"
+          [data]="registroUpa()"
+          (gridReady)="onSectorGridReady($event)"
+          (rowClicked)="onTablaRowClick($event)">
+        </app-data-table>
+        </div>
+      }
+    }
+       
+    <!--  </div>-->
+  
+  <!--   </div>
+  </div>
+}-->
+<router-outlet />

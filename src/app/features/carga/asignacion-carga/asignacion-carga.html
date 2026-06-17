@@ -1,0 +1,274 @@
+<div class="asignacion-container">
+  <div class="filtros-section">
+    <div class="filtro-item">
+      <label>Departamento</label>
+      <ng-select
+        [items]="departamentos()"
+        bindLabel="nombre_depto"
+        placeholder="Buscar departamento..."
+        [ngModel]="selectedDepto()"
+        (change)="onDeptoChange($event)"
+        [readonly]="isLoading()"
+        [clearable]="true">
+      </ng-select>
+    </div>
+
+    <div class="filtro-item">
+      <label>Municipio</label>
+      <ng-select
+        [items]="municipios()"
+        bindLabel="nombre_mpio"
+        placeholder="Buscar municipio..."
+        [ngModel]="selectedMpio()"
+        (change)="onMpioChange($event)"
+        [readonly]="isLoading() || !selectedDepto()"
+        [clearable]="true">
+      </ng-select>
+    </div>
+
+    <div class="filtro-item">
+      <label>Área Censal</label>
+      <ng-select
+        [items]="areasCensales()"
+        bindLabel="areacensal_ca"
+        placeholder="Buscar área censal..."
+        [ngModel]="selectedArea()"
+        (change)="onAreaChange($event)"
+        [readonly]="isLoading() || !selectedMpio()"
+        [clearable]="true">
+      </ng-select>
+    </div>
+  </div>
+
+
+  <div class="grid-container">
+
+  
+    <div class="cuadrante cuadrante-1">
+      <h3>Seleccionar Brigada</h3>
+      
+      <!-- Fechas y botón en una sola línea -->
+      <div class="fecha-section-inline">
+        <div class="fecha-item">
+          <label>Fecha inicio</label>
+          <input type="date"
+            [ngModel]="fechaInicio()"
+            (ngModelChange)="fechaInicio.set($event); fechaFin.set('')" />
+        </div>
+        <div class="fecha-item">
+          <label>Fecha fin</label>
+          <input type="date"
+            [ngModel]="fechaFin()"
+            [min]="fechaInicio()"
+            [disabled]="!fechaInicio()"
+            (ngModelChange)="fechaFin.set($event)" />
+        </div>
+        <button class="btn-excel btn-asignar"
+          [disabled]="!puedeAsignar()"
+          (click)="asignarSector()">
+          {{ isLoading() ? 'Guardando...' : 'Asignar' }}
+        </button>
+      </div>
+      
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Buscar brigada..."
+        [value]="brigadaSearchText()"
+        (input)="brigadaSearchText.set($any($event.target).value)" />
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Depto</th>
+              <th>Municipio</th>
+              <th>Brigada</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (isLoading()) {
+              <tr><td colspan="6" class="msg-cell">Cargando...</td></tr>
+            } @else if (brigadasFiltros().length === 0) {
+              <tr><td colspan="6" class="msg-cell">Sin brigadas disponibles</td></tr>
+            } @else {
+              @for (brigada of brigadasFiltradas(); track brigada.id_brigada) {
+                <tr [class.row-selected]="brigada.selected">
+                    <td>
+                    <input type="radio"
+                      name="brigada-radio"
+                      class="radio-cuadrado"
+                      [checked]="brigada.selected"
+                      (change)="toggleBrigada(brigada.id_brigada)" />
+                  </td>
+                 
+                  <td>{{ brigada.depto }}</td>
+                  <td>{{ brigada.mpio }}</td>
+                  <td>{{ brigada.codigo_brigada }}</td>
+                  <td>   <button class="btn-excel"
+                         title="Actualizar asignación"
+                        (click)="actualizarAsignacion(brigada.id_brigada)">
+                        <i class="bi bi-arrow-clockwise"></i>
+
+                    </button>
+                  </td>
+                 
+
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cuadrante cuadrante-2">
+      <h3>Mapa</h3>
+      <div #mapContainer class="mapa-container"></div>
+    </div>
+
+
+    <div class="cuadrante cuadrante-3">
+      <h3>Historial de Asignación</h3>
+      <div class="cuadrante-4-toolbar">
+        <input
+          type="text"
+          class="sector-search"
+          placeholder="Buscar..."
+          [value]="historialSearchText"
+          (input)="onHistorialSearch($any($event.target).value)" />
+        <button class="btn-excel"
+          [disabled]="sectorCensalesAsignados().length === 0"
+          (click)="exportarExcel()">
+          ⬇ Excel
+        </button>
+      </div>
+      <div class="ag-grid-wrapper">
+        <ag-grid-angular
+          [theme]="sectorGridTheme"
+          [columnDefs]="historialColDefs"
+          [rowData]="sectorCensalesAsignados()"
+          [defaultColDef]="defaultColDef"
+          [localeText]="gridLocaleText"
+          [pagination]="true"
+          [paginationPageSize]="20"
+          [paginationPageSizeSelector]="[10, 20, 50]"
+          style="width: 100%; height: 100%;"
+          (gridReady)="onHistorialGridReady($event)">
+        </ag-grid-angular>
+      </div>
+    </div>
+
+    <div class="cuadrante cuadrante-4">
+      <h3>Registro de Sectores</h3>
+      <div class="cuadrante-4-toolbar">
+        <input
+          type="text"
+          class="sector-search"
+          placeholder="Buscar sector, área..."
+          [value]="sectorSearchText"
+          (input)="onSectorSearch($any($event.target).value)" />
+        <button class="btn-excel"
+          [disabled]="sectorCensales().length === 0"
+          (click)="exportarExcelSector()">
+          ⬇ Excel
+        </button>
+      </div>
+      <div class="ag-grid-wrapper">
+        <ag-grid-angular
+          [theme]="sectorGridTheme"
+          [columnDefs]="sectorColDefs"
+          [rowData]="sectorCensales()"
+          [defaultColDef]="defaultColDef"
+          [localeText]="gridLocaleText"
+          [rowSelection]="'multiple'"
+          [rowBuffer]="0"
+          [suppressRowClickSelection]="true"
+          [animateRows]="false"
+          [pagination]="true"
+          [paginationPageSize]="20"
+          [paginationPageSizeSelector]="[10, 20, 50]"
+        
+          suppressColumnVirtualisation = true
+          suppressColumnVirtualisation = true
+          style="width: 100%; height: 100%;"
+          (gridReady)="onSectorGridReady($event)">
+        </ag-grid-angular>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<router-outlet />
+@if (modalReasig()) {
+  <div class="modal-backdrop" (click)="cerrarModalReasig()"></div>
+  <div class="modal-reasig">
+    <div class="modal-header">
+      <h4>Asignar Brigada — Sector: {{ modalReasigSector()?.codigo }}</h4>
+      <button class="modal-close" (click)="cerrarModalReasig()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input
+        type="text"
+        class="modal-search"
+        placeholder="Buscar brigada..."
+        [value]="modalReasigSearch()"
+        (input)="modalReasigSearch.set($any($event.target).value)" />
+
+     <div class="modal-table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Depto</th>
+              <th>Municipio</th>
+              <th>Brigada</th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (modalReasigBrigFiltered().length === 0) {
+              <tr><td colspan="4" class="msg-cell">Sin brigadas</td></tr>
+            } @else {
+              @for (b of modalReasigBrigFiltered(); track b.id_brigada) {
+                @if(modalReasigSector()?.codigo_brigada !== b.codigo_brigada){
+                <tr [class.row-selected]="b.selected" (click)="toggleModalBrigada(b.id_brigada)">
+                  <td>
+                    <input type="radio" name="modal-brig-radio" class="radio-cuadrado"
+                      [checked]="b.selected" (change)="toggleModalBrigada(b.id_brigada)" />
+                  </td>
+                  <td>{{ b.depto }}</td>
+                  <td>{{ b.mpio }}</td>
+                  <td>{{ b.codigo_brigada }}</td>
+                </tr>
+                }     
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-fechas">
+        <div class="fecha-item">
+          <label>Fecha inicio</label>
+          <input type="date" [ngModel]="modalReasigInicio()" (ngModelChange)="modalReasigInicio.set($event); modalReasigFin.set('')" />
+        </div>
+        <div class="fecha-item">
+          <label>Fecha fin</label>
+          <input type="date"
+            [ngModel]="modalReasigFin()"
+            [min]="modalReasigInicio()"
+            [disabled]="!modalReasigInicio()"
+            (ngModelChange)="modalReasigFin.set($event)" />
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="cerrarModalReasig()">Cancelar</button>
+      <button class="btn-excel" [disabled]="!modalReasigPuede()" (click)="confirmarReasig()">
+        {{ isLoading() ? 'Guardando...' : 'Asignar' }}
+      </button>
+    </div>
+  </div>
+}

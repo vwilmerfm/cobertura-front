@@ -1,0 +1,110 @@
+<div class="page-container" style="padding: 20px;">
+  <div class="page-header" style="margin-bottom: 25px;">
+    <h2 style="color: #2d5a31; margin: 0;">Reporte de Personal Asignado</h2>
+    <p style="color: #64748b; margin-top: 5px;">Filtro y exportación de conformación de brigadas</p>
+  </div>
+
+  <div class="card mb-4" style="background: white; border-radius: 8px; border: 1px solid #e2e8f0; padding: 20px;">
+    <div class="row" style="display: flex; gap: 15px; align-items: flex-end;">
+
+      <div style="flex: 1;">
+        <label style="font-weight: bold; color: #475569; font-size: 0.9rem;">Departamento</label>
+        <ng-select [items]="departamentos()" bindLabel="nombre_depto" placeholder="Seleccione un departamento..."
+                   [ngModel]="selectedDepto()" (ngModelChange)="selectedDepto.set($event); onDeptoChange()">
+        </ng-select>
+      </div>
+
+      <div style="flex: 1;">
+        <label style="font-weight: bold; color: #475569; font-size: 0.9rem;">Municipio (Opcional)</label>
+        <ng-select [items]="municipios()" bindLabel="nombre_mpio" placeholder="Todos los municipios"
+                   [ngModel]="selectedMpio()" (ngModelChange)="selectedMpio.set($event); onMpioChange()"
+                   [disabled]="!selectedDepto() || municipios().length === 0">
+        </ng-select>
+      </div>
+
+      <div style="flex: 0 0 auto;">
+        @if (isLoading()) {
+          <button class="btn btn-primary" disabled style="background-color: #2d5a31; color: white; border: none; padding: 10px 20px; border-radius: 5px;">
+            <span class="spinner-border spinner-border-sm"></span> Cargando datos...
+          </button>
+        } @else if (busquedaRealizada() && resultados().length > 0) {
+          <button class="btn btn-success" (click)="descargarExcel()" [disabled]="isDownloading()"
+                  style="background-color: #16a34a; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; transition: all 0.3s ease;">
+            @if (isDownloading()) {
+              <span class="spinner-border spinner-border-sm"></span> Generando...
+            } @else {
+              <i class="bi bi-file-earmark-excel-fill"></i> Descargar Excel
+            }
+          </button>
+        }
+      </div>
+
+    </div>
+  </div>
+
+  @if (busquedaRealizada()) {
+    <div class="card" style="background: white; border-radius: 8px; border: 1px solid #e2e8f0; overflow: hidden;">
+      <div style="background-color: #f8fafc; padding: 15px; border-bottom: 1px solid #e2e8f0;">
+        Total encontrados: <strong style="color: #334155;">{{ resultados().length }}</strong>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left; min-width: 1200px;">
+          <thead style="background-color: #f1f5f9; color: #475569; font-size: 0.85rem; text-transform: uppercase;">
+          <tr>
+            <th style="padding: 12px 15px;">N°</th>
+            <th style="padding: 12px 15px;">Departamento</th>
+            <th style="padding: 12px 15px;">Municipio</th>
+            <th style="padding: 12px 15px;">Área Censal</th>
+            <th style="padding: 12px 15px;">Código Brigada</th>
+            <th style="padding: 12px 15px;">Nombre</th>
+            <th style="padding: 12px 15px;">Rol</th>
+            <th style="padding: 12px 15px;">Cédula Identidad</th>
+            <th style="padding: 12px 15px;">Fecha Alta</th>
+            <th style="padding: 12px 15px;">Fecha Baja</th>
+            <th style="padding: 12px 15px;">Estado</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (r of resultados(); track $index) {
+              <tr style="border-bottom: 1px solid #f1f5f9; font-size: 0.9rem;">
+                <td style="padding: 12px 15px;"><strong>{{ r.nro }}</strong></td>
+                <td style="padding: 12px 15px;">{{ r.departamento }}</td>
+                <td style="padding: 12px 15px;">{{ r.municipio }}</td>
+                <td style="padding: 12px 15px; text-align: center; font-weight: 600;">{{ r.areacensal_ca }}</td>
+                <td style="padding: 12px 15px; font-weight: bold; color: #2d5a31;">{{ r.codigo_brigada }}</td>
+                <td style="padding: 12px 15px;">{{ r.nombre }}</td>
+                <td style="padding: 12px 15px;">
+                  <span style="background-color: #e2e8f0; padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; color: #334155;">
+                    {{ r.rol }}
+                  </span>
+                </td>
+                <td style="padding: 12px 15px;">{{ r.carnet }}</td>
+
+                <td style="padding: 12px 15px; color: #166534;"><i class="bi bi-calendar-check"></i> {{ r.fecha_alta }}</td>
+                <td style="padding: 12px 15px; color: #991b1b;">
+                  @if(r.fecha_baja) { <i class="bi bi-calendar-x"></i> {{ r.fecha_baja }} } @else { - }
+                </td>
+
+                <td style="padding: 12px 15px;">
+                  <span class="badge"
+                        [style.background-color]="r.estado === 'ACTIVO' || r.estado === 'ASIGNADO' ? '#16a34a' : (r.estado === 'INACTIVO' ? '#dc2626' : '#d97706')"
+                        style="padding: 5px 10px; border-radius: 4px; color: white; font-size: 0.75rem;">
+                    {{ r.estado }}
+                  </span>
+                </td>
+              </tr>
+            }
+            @empty {
+              <tr>
+                <td colspan="11" style="text-align: center; padding: 40px; color: #64748b;">
+                  No se encontró personal para los filtros seleccionados.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

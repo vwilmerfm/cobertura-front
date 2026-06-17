@@ -1,0 +1,102 @@
+<div class="layout-wrapper" [class.sidebar-collapsed]="isSidebarCollapsed()">
+
+  <aside class="sidebar">
+    <div class="sidebar-top-spacer"></div>
+
+    <div class="sidebar-header">
+      <img
+        ngSrc="censo-a.png"
+        alt="Censo"
+        width="210"
+        height="150"
+        priority
+        class="logo-principal">
+      <h3 class="system-title">Sistema de Monitoreo</h3>
+    </div>
+
+    <nav class="sidebar-menu">
+      @if (!isSuperAdmin()) {
+        <a routerLink="/dashboard" routerLinkActive="active" class="menu-item">
+          <i class="bi bi-speedometer2"></i> <span class="menu-text">Dashboard</span>
+        </a>
+        <a routerLink="/geo-ejemplo" routerLinkActive="active" class="menu-item">
+          <i class="bi bi-geo-alt-fill"></i> <span class="menu-text">Cobertura Geoespacial</span>
+        </a>
+        <a routerLink="/ambientes" routerLinkActive="active" class="menu-item">
+          <i class="bi bi-building"></i> <span class="menu-text">Ambientes y Seguimiento</span>
+        </a>
+        <a routerLink="/personal" routerLinkActive="active" class="menu-item">
+          <i class="bi bi-people-fill"></i> <span class="menu-text">Gestión de Personal Tec</span>
+        </a>
+
+        <div class="nav-item-has-children" [class.open]="isCargaMenuOpen()">
+          <a class="menu-item" (click)="toggleCargaMenu()" style="cursor: pointer;">
+            <i class="bi bi-list-task"></i>
+            <span class="menu-text">Formación y Brigada</span>
+            <i class="bi bi-chevron-down chevron-icon"></i>
+          </a>
+          <div class="submenu">
+            <a routerLink="/carga/formacion" routerLinkActive="active" class="submenu-item">
+              <i class="bi bi-dash"></i> <span class="menu-text">Asignación de Personal</span>
+            </a>
+            <a routerLink="/asignacion/asignacion-carga" routerLinkActive="active" class="submenu-item">
+              <i class="bi bi-dash"></i> <span class="menu-text">Asignación de Trabajo</span>
+            </a>
+          </div>
+        </div>
+
+        <a routerLink="/seguimiento" routerLinkActive="active" class="menu-item">
+          <i class="bi bi-person-lines-fill"></i> <span class="menu-text">Seguimiento al Personal</span>
+        </a>
+        <a routerLink="/reportes" routerLinkActive="active" class="menu-item">
+          <i class="bi bi-bar-chart-fill"></i> <span class="menu-text">Ranking y reportes</span>
+        </a>
+      }
+      @else {
+        <a routerLink="/importacion" routerLinkActive="active" class="menu-item">
+          <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span class="menu-text">Importar Personal</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <img
+        ngSrc="logo-ine.png"
+        alt="INE"
+        width="180"
+        height="91"
+        class="logo-footer">
+    </div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="top-navbar">
+      <div class="navbar-left">
+        <button class="btn-menu-toggle" (click)="toggleSidebar()">
+          <i class="bi bi-list"></i>
+        </button>
+
+        @if (isSuperAdmin()) {
+          <button class="btn-navbar-action" routerLink="/admin-usuarios" title="Gestión de Usuarios">
+            <i class="bi bi-shield-lock-fill"></i>
+            <span class="action-text">Usuarios</span>
+          </button>
+        }
+      </div>
+
+      <div class="navbar-right">
+        <div class="user-profile">
+          <span class="username">{{ authService.currentUser()?.username || 'Usuario' }}</span>
+          <span class="role-badge-pill">{{ authService.currentUser()?.role || 'Rol' }}</span>
+        </div>
+        <button class="btn-logout" (click)="cerrarSesion()" title="Cerrar Sesión">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>

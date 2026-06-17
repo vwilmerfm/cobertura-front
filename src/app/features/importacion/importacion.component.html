@@ -1,0 +1,81 @@
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Importación Masiva de Personal</h2>
+      <p class="page-subtitle">Registre personal en la base de datos a través de un archivo Excel</p>
+    </div>
+  </div>
+
+  <div class="card mb-4">
+    <div class="card-body" style="background-color: #f0fdf4; border-left: 4px solid #16a34a; border-radius: 8px;">
+      <h4 style="color: #166534; margin-top: 0;"><i class="bi bi-info-circle-fill"></i> Instrucciones</h4>
+      <p>Para garantizar una importación adecuada, es necesario que el Excel contenga <strong>exactamente</strong> los siguientes encabezados (respetando mayúsculas y acentos):</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
+        <span class="badge bg-secondary">Nombres</span>
+        <span class="badge bg-secondary">Paterno</span>
+        <span class="badge bg-secondary">Materno</span>
+        <span class="badge bg-secondary">Ci</span>
+        <span class="badge bg-secondary">Expedición</span>
+        <span class="badge bg-secondary">Cargo Actual</span>
+        <span class="badge bg-primary">Departamento</span>
+        <span class="badge bg-primary">Provincia</span>
+        <span class="badge bg-primary">Municipio</span>
+        <span class="badge bg-primary">Área Censal</span>
+      </div>
+      <button class="btn-outline" (click)="descargarFormato()">
+        <i class="bi bi-file-earmark-arrow-down-fill"></i> Descargar Plantilla Excel
+      </button>
+    </div>
+  </div>
+
+  <div class="card table-card mb-4">
+    <div class="card-header">
+      <h3 class="card-title">Seleccionar Archivo para Carga</h3>
+    </div>
+    <div class="card-body text-center py-5">
+      <input type="file" id="fileInput" (change)="onFileSelected($event)" accept=".xlsx, .xls" style="display: none;">
+
+      <label for="fileInput" class="btn-outline" style="cursor: pointer; display: inline-block; padding: 20px 40px; border-style: dashed; border-width: 2px;">
+        <i class="bi bi-cloud-arrow-up-fill" style="font-size: 2rem; display: block; margin-bottom: 10px; color: #2d5a31;"></i>
+        {{ archivoSeleccionado() ? archivoSeleccionado()?.name : 'Haz clic para seleccionar el archivo Excel' }}
+      </label>
+
+      <div class="mt-4">
+        <button class="btn-success" (click)="procesarArchivo()" [disabled]="!archivoSeleccionado() || isUploading()">
+          @if (isUploading()) {
+            <span class="spinner-border spinner-border-sm"></span> Procesando base de datos...
+          } @else {
+            <i class="bi bi-database-add"></i> Importar Registros
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (mensajeExito() || erroresLista().length > 0) {
+    <div class="card table-card">
+      <div class="card-header">
+        <h3 class="card-title">Resultados de la Operación</h3>
+      </div>
+      <div class="card-body">
+
+        @if (mensajeExito()) {
+          <div class="alert alert-success mb-3" style="background-color: #dcfce7; color: #166534; padding: 15px; border-radius: 6px;">
+            <i class="bi bi-check-circle-fill"></i> <strong>{{ mensajeExito() }}</strong>
+          </div>
+        }
+
+        @if (erroresLista().length > 0) {
+          <div class="alert alert-danger" style="padding: 15px; border-radius: 6px;">
+            <h5 style="margin-top: 0; color: #991b1b;"><i class="bi bi-exclamation-triangle-fill"></i> Observaciones encontradas:</h5>
+            <ul style="margin-bottom: 0; padding-left: 20px;">
+              @for (err of erroresLista(); track $index) {
+                <li>{{ err }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

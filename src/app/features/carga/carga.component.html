@@ -1,0 +1,616 @@
+<div class="page-container">
+
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Asignación de Brigada</h2>
+      <p class="page-subtitle">Gestión y Formación de Brigadas Censales</p>
+    </div>
+    <div class="header-actions">
+      @if (puedeEditar()) {
+        <button class="btn-primary"
+                (click)="abrirModal()"
+                [disabled]="!isFormComplete()"
+                [class.disabled-btn]="!isFormComplete()">
+          <i class="bi bi-plus-lg"></i> Crear Nueva Brigada
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (puedeEditar()) {
+    @if (!isFormComplete()) {
+      <div class="info-alert">
+        <div class="alert-content">
+          Para habilitar la creación de una nueva brigada, seleccione:
+          <strong>Departamento &gt; Provincia &gt; Municipio &gt; Área Censal.</strong>
+        </div>
+      </div>
+    }
+    <div class="card filter-card">
+      <div class="card-body">
+        <div class="filter-grid">
+
+          <div class="form-group">
+            <label>Departamento</label>
+            <ng-select
+              [items]="departamentos()"
+              bindLabel="nombre_depto"
+              placeholder="Buscar departamento.."
+              [ngModel]="selectedDepto()"
+              (ngModelChange)="selectedDepto.set($event); onDeptoChange()"
+              [readonly]="isLoading()"
+              class="custom-ng-select">
+            </ng-select>
+          </div>
+
+          <div class="form-group">
+            <label>Provincia</label>
+            <ng-select
+              [items]="provincias()"
+              bindLabel="nombre_prov"
+              placeholder="Buscar provincia.."
+              [ngModel]="selectedProv()"
+              (ngModelChange)="selectedProv.set($event); onProvChange()"
+              [disabled]="!selectedDepto()"
+              [readonly]="isLoading()"
+              class="custom-ng-select">
+            </ng-select>
+          </div>
+
+          <div class="form-group">
+            <label>Municipio</label>
+            <ng-select
+              [items]="municipios()"
+              bindLabel="nombre_mpio"
+              placeholder="Buscar municipio.."
+              [ngModel]="selectedMpio()"
+              (ngModelChange)="selectedMpio.set($event); onMpioChange()"
+              [disabled]="!selectedProv()"
+              [readonly]="isLoading()"
+              class="custom-ng-select">
+            </ng-select>
+          </div>
+
+          <div class="form-group">
+            <label>Área Censal</label>
+            <ng-select
+              [items]="areas()"
+              bindLabel="nombre_area"
+              placeholder="Buscar área.."
+              [ngModel]="selectedArea()"
+              (ngModelChange)="selectedArea.set($event); onAreaChange()"
+              [disabled]="!selectedMpio()"
+              [readonly]="isLoading()"
+              class="custom-ng-select">
+            </ng-select>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="card table-card">
+    <div class="card-header">
+      <h3 class="card-title">Listado de Brigadas Creadas</h3>
+
+      <div class="card-tools">
+        <div class="search-box">
+          <i class="bi bi-search"></i>
+          <input type="text"
+                 name="buscador_brigadas"
+                 autocomplete="off"
+                 placeholder="Buscar por código de brigada"
+                 [ngModel]="textoBusqueda()"
+                 (ngModelChange)="textoBusqueda.set($event)">
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="modern-table">
+        <thead>
+        <tr>
+          <th>Depto</th>
+          <th>Provincia</th>
+          <th>Municipio</th>
+          <th>Área Censal</th>
+          <th>Brigada</th>
+          <th>Estado</th>
+          <th class="text-center">Acciones</th>
+        </tr>
+        </thead>
+        <tbody>
+          @for (b of brigadasFiltradas(); track b.id_brigada) {
+            <tr>
+              <td>{{ b.departamento }}</td>
+              <td>{{ b.provincia }}</td>
+              <td>{{ b.municipio }}</td>
+              <td>{{ b.areacensal_ca }}</td>
+              <td><strong>{{ b.codigo_brigada }}</strong></td>
+              <td>
+                <span class="badge"
+                      [class.badge-info]="b.estado === 'CREADO'"
+                      [class.badge-success]="b.estado === 'ASIGNADO'">
+                  {{ b.estado }}
+                </span>
+              </td>
+              <td class="text-center">
+                <div class="actions-cell">
+                  @if (puedeEditar() && (b.estado === 'CREADO' || b.estado === 'SIN ASIGNAR')) {
+                    <button class="btn-icon add-user" title="Asignar Personal" (click)="abrirModalAsignacion(b)">
+                      <i class="bi bi-person-plus-fill"></i>
+                    </button>
+                  }
+                  @if (b.estado === 'ASIGNADO') {
+                    <button class="btn-icon view-user" title="Ver Personal Asignado" (click)="verDetalle(b)">
+                      <i class="bi bi-eye-fill"></i>
+                    </button>
+                    @if (puedeEditar()) {
+                      <button class="btn-icon edit" title="Editar Conformación" (click)="abrirModalEdicion(b)">
+                        <i class="bi bi-pencil-square"></i>
+                      </button>
+                    }
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+          @empty {
+            <tr>
+              <td colspan="8" class="text-center py-4 text-muted">
+                No se encontraron brigadas registradas o que coincidan con la búsqueda.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+@if (isModalOpen()) {
+  <div class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">Formación de Nueva Brigada</h3>
+        @if (modalState() !== 'cargando') {
+          <button class="btn-close" (click)="cerrarModal()"><i class="bi bi-x-lg"></i></button>
+        }
+      </div>
+      @if (modalState() === 'confirmacion' || modalState() === 'cargando') {
+        <div class="modal-body">
+          <div class="alert-info">
+            <i class="bi bi-info-circle-fill"></i>
+            <p>El sistema generará un código para esta nueva brigada.</p>
+          </div>
+          <div class="codigo-preview-box">
+            <span class="codigo-label">CÓDIGO DE BRIGADA A GENERAR:</span>
+            <span class="codigo-value">{{ codigoBrigadaGenerado() }}</span>
+          </div>
+          <p class="confirm-text">¿Está seguro que desea crear esta brigada para el área censal seleccionada?</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline"
+                  (click)="cerrarModal()"
+                  [disabled]="modalState() === 'cargando'">
+            Cancelar
+          </button>
+          <button class="btn-success"
+                  (click)="guardarBrigada()"
+                  [disabled]="modalState() === 'cargando'">
+            @if (modalState() === 'cargando') {
+              <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" style="margin-right: 8px;"></span>
+              Creando...
+            } @else {
+              <i class="bi bi-check2-circle"></i> Sí, Crear Brigada
+            }
+          </button>
+        </div>
+      }
+      @if (modalState() === 'exito') {
+        <div class="modal-body text-center success-state">
+          <div class="success-icon">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <h4 style="color: #16a34a; margin-top: 15px;">Brigada Creada Exitosamente.</h4>
+          <p style="color: #64748b;">El sistema ha generado y asignado el siguiente código:</p>
+          <div class="codigo-final-box">
+            {{ codigoGeneradoFinal() }}
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button class="btn-success" style="width: 100%; justify-content: center;" (click)="cerrarModal()">
+            Aceptar y Continuar
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+}
+@if (isAsignacionModalOpen()) {
+  <div class="modal-overlay">
+    <div class="modal-content modal-xl">
+      @if (wizardStep() !== 5) {
+        <div class="modal-header">
+          <h3 class="modal-title">
+            {{ isEditMode() ? 'Edición de Personal' : 'Asignación de Personal' }} - Paso {{ wizardStep() >= 3 ? 3 : wizardStep() }} de 3
+          </h3>
+          @if (wizardStep() !== 4) {
+            <button class="btn-close" (click)="cerrarModalAsignacion()"><i class="bi bi-x-lg"></i></button>
+          }
+        </div>
+      }
+      @if (wizardStep() === 1) {
+        <div class="modal-body bg-light">
+          <div class="brigada-info-bar mb-2">
+            <strong>Brigada: </strong> <span class="text-primary">{{ brigadaSeleccionada()?.codigo_brigada }}</span>
+          </div>
+          @if (errorPaso1()) {
+            <div class="alert alert-danger py-2 mb-2" style="font-size: 0.85rem;">
+              <i class="bi bi-exclamation-triangle-fill"></i> {{ errorPaso1() }}
+            </div>
+          }
+          <div class="table-responsive" style="max-height: 400px; border: 1px solid #e2e8f0; border-radius: 6px;">
+            <table class="modern-table table-hover table-compact">
+              <thead>
+              <tr>
+                <th class="text-center" width="40">Sel.</th>
+                <th>Nombres y Apellidos</th>
+                <th>CI</th>
+                <th>Cargo Actual</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (p of personalDisponible(); track p.id_persona) {
+                  <tr [class.selected-row]="isPersonaSeleccionada(p.id_persona)">
+                    <td class="text-center">
+                      <input type="checkbox"
+                             class="custom-checkbox"
+                             [checked]="isPersonaSeleccionada(p.id_persona)"
+                             (change)="togglePersona(p, $event)">
+                    </td>
+                    <td>{{ p.paterno }} {{ p.materno }} {{ p.nombre }}</td>
+                    <td><strong>{{ p.carnet }}</strong> {{ p.expedicion }}</td>
+                    <td>
+                      <span class="cargo-badge" [class.badge-jefe]="(p.cargo_actual || '').toUpperCase().includes('JEFE')">
+                        {{ p.cargo_actual || 'Sin Cargo' }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn-outline" (click)="cerrarModalAsignacion()">Cancelar</button>
+          <button class="btn-primary" (click)="irPaso2()" [disabled]="!isPaso1Valido()">
+            Siguiente <i class="bi bi-arrow-right"></i>
+          </button>
+        </div>
+      }
+      @if (wizardStep() === 2) {
+        <div class="modal-body">
+          <div class="alert-info mb-2 py-2" style="font-size: 0.85rem;">
+            <i class="bi bi-info-circle-fill"></i> Configure las credenciales y roles. Solo puede existir <strong>un (1) Jefe</strong> activo.
+          </div>
+          @if (errorPaso2()) {
+            <div class="alert alert-danger py-2 mb-2" style="font-size: 0.85rem;">
+              <i class="bi bi-exclamation-triangle-fill"></i> {{ errorPaso2() }}
+            </div>
+          }
+          <div class="table-responsive" style="border: 1px solid #e2e8f0; border-radius: 6px;">
+            <table class="modern-table table-compact align-middle">
+              <thead>
+              <tr>
+                <th style="width: 25%;">Nombres y Apellidos</th>
+                <th style="width: 15%;">Cargo Actual</th>
+                <th style="width: 15%;">Usuario</th>
+                <th style="width: 15%;">Contraseña</th>
+                <th style="width: 15%;">Rol</th>
+                @if(isEditMode()) {
+                  <th style="width: 15%;">Acción</th>
+                }
+              </tr>
+              </thead>
+              <tbody>
+                @for (p of personalPaso2(); track p.id_persona) {
+                  <tr [class.is-chief-row]="p.id_rol == 36 || (p.cargo_actual || '').toUpperCase().includes('JEFE')">
+                    <td><strong>{{ p.paterno }} {{ p.nombre }}</strong></td>
+
+                    <td>
+                      <span class="cargo-badge" [class.badge-jefe]="(p.cargo_actual || '').toUpperCase().includes('JEFE')">
+                        {{ p.cargo_actual || 'Sin Cargo' }}
+                      </span>
+                    </td>
+
+                    <td>
+                      @if (p.action === 'NUEVO' || p.action === 'MANTENER') {
+                        <input type="text" class="form-control form-control-sm w-100"
+                               name="usr_{{p.id_persona}}"
+                               autocomplete="off"
+                               [ngModel]="p.login"
+                               (ngModelChange)="updatePaso2Field(p.id_persona, 'login', $event)">
+                      } @else {
+                        <span class="text-primary" style="font-weight: 600;">{{ p.login }}</span>
+                      }
+                    </td>
+
+                    <td>
+                      @if (p.action === 'NUEVO' || p.action === 'MANTENER') {
+                        <div class="password-group-compact">
+                          <input [type]="p.showPassword ? 'text' : 'password'" class="form-control form-control-sm w-100"
+                                 name="pwd_{{p.id_persona}}"
+                                 autocomplete="new-password"
+                                 [placeholder]="p.action === 'MANTENER' ? '**** (Editar)' : ''"
+                                 [ngModel]="p.password"
+                                 (ngModelChange)="updatePaso2Field(p.id_persona, 'password', $event)">
+                          <button type="button" class="btn-toggle-password" (click)="updatePaso2Field(p.id_persona, 'showPassword', !p.showPassword)">
+                            <i class="bi" [class.bi-eye-slash]="p.showPassword" [class.bi-eye]="!p.showPassword"></i>
+                          </button>
+                        </div>
+                      } @else {
+                        <span class="text-muted">********</span>
+                      }
+                    </td>
+
+                    <td>
+                      @if (p.action === 'NUEVO' || p.action === 'MANTENER') {
+                        <select class="form-control form-control-sm w-100"
+                                [class.select-jefe]="p.id_rol == 36"
+                                [ngModel]="p.id_rol"
+                                (ngModelChange)="updatePaso2Field(p.id_persona, 'id_rol', $event)">
+                          <option [ngValue]="null">-- Seleccione --</option>
+                          @for (rol of rolesDisponibles(); track rol.id_rol) {
+                            <option [ngValue]="rol.id_rol">{{ rol.descripcion }}</option>
+                          }
+                        </select>
+                      } @else {
+                        <span class="badge" [class.bg-primary]="p.id_rol == 36" [class.bg-secondary]="p.id_rol != 36">
+                          {{ getNombreRol(p.id_rol) }}
+                        </span>
+                      }
+                    </td>
+
+                    @if (isEditMode()) {
+                      <td>
+                        @if (p.action === 'NUEVO') {
+                          <span class="badge bg-primary w-100 text-center" style="padding: 5px; display: block;">Nuevo</span>
+                        } @else {
+                          <select class="form-control form-control-sm w-100" style="font-weight: 600;" [ngModel]="p.action" (ngModelChange)="updatePaso2Field(p.id_persona, 'action', $event)">
+                            <option value="MANTENER">Mantener</option>
+                            <option value="REMOVER">Remover</option>
+                            <option value="INACTIVO">Inactivo</option>
+                          </select>
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+
+        <div class="modal-footer justify-content-between">
+          <button class="btn-outline" (click)="volverPaso(1)"><i class="bi bi-arrow-left"></i> Anterior</button>
+          <button class="btn-primary" (click)="irPaso3Confirmacion()" [disabled]="!isPaso2Valido()">Verificar Conformación <i class="bi bi-arrow-right"></i></button>
+        </div>
+      }
+
+      @if (wizardStep() === 3) {
+        <div class="modal-body bg-light">
+          <h4 class="text-center mb-3" style="color: #2d5a31; font-size: 1.2rem;">Resumen de la Operación</h4>
+
+          <div class="table-responsive" style="border: 1px solid #e2e8f0; border-radius: 6px;">
+            <table class="modern-table table-compact">
+              <thead>
+              <tr>
+                <th>Personal</th>
+                <th>CI</th>
+                <th>Rol</th>
+                <th>Acción a Guardar</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (p of personalPaso2(); track p.id_persona) {
+                  <tr>
+                    <td><strong>{{ p.paterno }} {{ p.nombre }}</strong></td>
+                    <td>{{ p.carnet }}</td>
+                    <td>{{ getNombreRol(p.id_rol) }}</td>
+                    <td>
+                      <span class="badge"
+                            [class.badge-success]="p.action === 'MANTENER'"
+                            [class.badge-info]="p.action === 'NUEVO'"
+                            [class.badge-warning]="p.action === 'REMOVER'"
+                            [class.badge-danger]="p.action === 'INACTIVO'">
+                        {{ p.action }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer justify-content-between">
+          <button class="btn-outline" (click)="volverPaso(2)"><i class="bi bi-arrow-left"></i> Volver</button>
+          <button class="btn-success" (click)="finalizarAsignacion()"><i class="bi bi-check2-circle"></i> Guardar Cambios</button>
+        </div>
+      }
+
+      @if (wizardStep() === 4) {
+        <div class="modal-body text-center loading-state">
+          <div class="spinner-border text-success" role="status"></div>
+          <p class="mt-3 font-weight-bold" style="color: #2d5a31;">Procesando operación en BD...</p>
+        </div>
+      }
+
+      @if (wizardStep() === 5) {
+        <div class="modal-body text-center success-state">
+          <div class="success-icon mb-3"><i class="bi bi-check-circle-fill"></i></div>
+          <h3 style="color: #16a34a; font-weight: 700;">Operación Exitosa</h3>
+          <p style="color: #64748b;">Los cambios en la conformación fueron guardados correctamente.</p>
+        </div>
+        <div class="modal-footer justify-content-center border-top-0">
+          <button class="btn-success px-5 py-2" (click)="cerrarYRecargar()">Aceptar</button>
+        </div>
+      }
+
+    </div>
+  </div>
+}
+
+@if (isDetalleModalOpen()) {
+  <div class="modal-overlay">
+    <div class="modal-content modal-xl">
+      <div class="modal-header">
+        <h3 class="modal-title">Detalle Personal de Brigada</h3>
+        <button class="btn-close" (click)="cerrarDetalle()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="modal-body bg-light">
+        <div class="brigada-info-bar mb-3"><strong>Código Brigada: </strong> <span class="text-primary">{{ brigadaDetalle()?.codigo_brigada }}</span></div>
+
+        <div class="table-responsive" style="border: 1px solid #e2e8f0; border-radius: 6px;">
+          <table class="modern-table table-compact align-middle">
+            <thead>
+            <tr>
+              <th>Personal</th>
+              <th>CI</th>
+              <th>Rol Asignado</th>
+              <th>Fecha Alta</th>
+              <th>Fecha Baja</th>
+              <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (p of personalDetalle(); track p.carnet) {
+                <tr [class.is-chief-row]="p.rol?.toUpperCase().includes('JEFE')">
+                  <td><strong>{{ p.paterno }} {{ p.nombre }}</strong></td>
+                  <td>{{ p.carnet }}</td>
+                  <td>
+                    <span class="badge"
+                          [class.bg-primary]="p.rol?.toUpperCase().includes('JEFE')"
+                          [class.bg-secondary]="!p.rol?.toUpperCase().includes('JEFE')">
+                    {{ p.rol }}
+                    </span>
+                  </td>
+                  <td style="font-size: 0.75rem;">
+                    @if (p.fecha_alta) {
+                      <span class="text-primary">
+                        <i class="bi bi-calendar-plus"></i> {{ p.fecha_alta | date:'dd/MM/yyyy HH:mm' }}
+                      </span>
+                    }
+                  </td>
+                  <td style="font-size: 0.75rem;">
+                    @if (p.fecha_inactivo) {
+                      <span class="text-danger"><i class="bi bi-calendar-x"></i> {{ p.fecha_inactivo | date:'dd/MM/yyyy HH:mm' }}</span>
+                    } @else {
+                      <span class="text-muted" style="margin-left: 15px;">-</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="badge"
+                          [class.badge-success]="p.estadoasig === 'ACTIVO' || p.estadoasig === 'ASIGNADO'"
+                          [class.badge-danger]="p.estadoasig === 'INACTIVO'">
+                      {{ p.estadoasig }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center border-top-0">
+        <button class="btn-outline px-5" (click)="cerrarDetalle()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+}
+
+@if (isHistorialModalOpen()) {
+  <div class="modal-overlay">
+    <div class="modal-content modal-xl">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color: #475569;">
+          <i class="bi bi-clock-history"></i> Historial de Movimientos de Brigada
+        </h3>
+        <button class="btn-close" (click)="cerrarHistorial()"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="modal-body bg-light">
+        <div class="brigada-info-bar mb-3" style="background-color: #f1f5f9; border-left-color: #64748b;">
+          <strong style="color: #475569;">Código Brigada: </strong>
+          <span style="color: #334155; font-weight: 700;">{{ brigadaDetalle()?.codigo_brigada }}</span>
+        </div>
+
+        <div class="table-responsive" style="border: 1px solid #e2e8f0; border-radius: 6px; max-height: 500px; overflow-y: auto;">
+          <table class="modern-table table-compact align-middle table-history-compact">
+            <thead style="position: sticky; top: 0; background: #f8fafc; z-index: 1;">
+            <tr>
+              <th>Acción</th>
+              <th>Personal</th>
+              <th>Rol Asignado</th>
+              <th>Estado</th>
+              <th>Fecha del Movimiento</th>
+              <th>Responsable</th>
+            </tr>
+            </thead>
+            <tbody>
+              @for (h of historialDetalle(); track $index) {
+                <tr>
+                  <td>
+                    <span class="badge"
+                          [class.bg-primary]="h.tipo_accion === 'INSERT'"
+                          [class.bg-warning]="h.tipo_accion === 'UPDATE'"
+                          [class.text-dark]="h.tipo_accion === 'UPDATE'">
+                      {{ h.tipo_accion === 'INSERT' ? 'NUEVO INGRESO' : 'MODIFICACIÓN' }}
+                    </span>
+                  </td>
+
+                  <td>
+                    <strong>{{ h.paterno }} {{ h.materno }} {{ h.nombre }}</strong> <br>
+                    <span class="text-muted" style="font-size: 0.65rem;">CI: {{ h.carnet }}</span>
+                  </td>
+
+                  <td><span class="badge bg-secondary">{{ h.rol }}</span></td>
+
+                  <td>
+                    <span class="badge"
+                          [class.badge-success]="h.estado === 'ACTIVO' || h.estado === 'ASIGNADO'"
+                          [class.badge-warning]="h.estado === 'REMOVIDO'"
+                          [class.badge-danger]="h.estado === 'INACTIVO'">
+                      {{ h.estado }}
+                    </span>
+                  </td>
+
+                  <td style="font-size: 0.75rem;">
+                    <i class="bi bi-calendar-event text-primary"></i> {{ h.fecha_accion | date:'dd/MM/yyyy HH:mm:ss' }}
+                  </td>
+
+                  <td style="font-size: 0.7rem; color: #475569; font-weight: 600;">
+                    <i class="bi bi-person-badge"></i>
+                    {{ h.tipo_accion === 'INSERT' ? h.responsable_asignacion : h.responsable_modificacion }}
+                  </td>
+                </tr>
+              }
+              @empty {
+                <tr>
+                  <td colspan="6" class="text-center text-muted py-4">No hay registros históricos para esta brigada.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-center border-top-0">
+        <button class="btn-outline px-5" (click)="cerrarHistorial()">Cerrar Historial</button>
+      </div>
+    </div>
+  </div>
+}

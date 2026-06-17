@@ -1,0 +1,57 @@
+<div class="asignacion-container">
+  <div class="filtros-section">
+    <div class="filtro-item">
+      <label>Departamento</label>
+      <ng-select
+        [items]="departamentos()"
+        bindLabel="nombre_depto"
+        placeholder="Buscar departamento..."
+        [ngModel]="selectedDepto()"
+        (change)="onDeptoChange($event)"
+        [readonly]="isLoading()"
+        [clearable]="true"
+           style="text-transform: uppercase;">
+      </ng-select>
+    </div>
+
+    <div class="filtro-item">
+      <label>Municipio</label>
+      <ng-select
+        [items]="municipios()"
+        bindLabel="nombre_mpio"
+        placeholder="Buscar municipio..."
+        [ngModel]="selectedMpio()"
+        (change)="onMpioChange($event)"
+        [readonly]="isLoading() || !selectedDepto()"
+        [clearable]="true"
+           style="text-transform: uppercase;"
+        >
+
+      </ng-select>
+    </div>
+
+    <div class="filtro-item">
+      <label>Área Censal</label>
+      <ng-select
+        [items]="areasCensales()"
+        bindLabel="areacensal_ca"
+        placeholder="Buscar área censal..."
+        [ngModel]="selectedArea()"
+        (change)="onAreaChange($event)"
+        [readonly]="isLoading() || !selectedMpio()"
+        [clearable]="true">
+      </ng-select>
+    </div> 
+    <div class="filtro-item">
+      <label>Sector Censal</label>
+      <ng-select
+        [items]="sectorCensales()"
+        bindLabel="sec_unico_ca"
+        placeholder="Buscar Sector censal..."
+        [ngModel]="selectedSector()"
+        (change)="onSectorChange($event)"
+        [readonly]="isLoading() || !selectedArea()"
+        [clearable]="true">
+      </ng-select>
+    </div>
+  </div>
