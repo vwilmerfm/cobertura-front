@@ -30,8 +30,10 @@ export class AsignacionService {
     return this.http.post(`${this.apiUrl}/brigadas`, datos);
   }
 
-  getBrigadas(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/brigadas`);
+  getBrigadas(page: number = 1, limit: number = 8, search: string = ''): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/brigadas`, {
+      params: { page, limit, search }
+    });
   }
 
   getPersonalDisponible(codigoBrigada: string): Observable<any[]> {

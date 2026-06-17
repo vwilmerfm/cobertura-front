@@ -193,14 +193,6 @@ $accent-orange: #e84c1f;
   box-shadow: 0 2px 5px rgba(0,0,0,0.1);
   color: white;
 
-  .navbar-left {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 15px;
-    height: 100%;
-  }
-
   .navbar-right {
     display: flex;
     align-items: center;
@@ -314,42 +306,5 @@ $accent-orange: #e84c1f;
       object-fit: contain;
       padding: 0;
     }
-  }
-}
-
-.btn-navbar-action {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background-color: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
-  padding: 6px 12px;
-  border-radius: 6px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  i {
-    font-size: 1.1rem;
-    color: #FFD600;
-  }
-
-  &:hover {
-    background-color: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.4);
-    transform: translateY(-1px);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  @media (max-width: 768px) {
-    .action-text {
-      display: none;
-    }
-    padding: 6px 10px;
   }
 }

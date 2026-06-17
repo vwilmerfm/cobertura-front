@@ -815,13 +815,53 @@ table.table-history-compact {
     }
   }
 }
-.cuadrante-4 {
-  min-height: 420px;
-  margin: 0 1rem 1rem;
 
-  .ag-grid-wrapper {
-    flex: 1;
-    min-height: 360px;
-    width: 100%;
+.pagination-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  background-color: #fff;
+  border-top: 1px solid $border-color;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+
+  .pagination-info {
+    font-size: 0.9rem;
+    color: $text-dark;
+
+    .text-muted { color: $text-muted; font-size: 0.85rem; margin-left: 8px;}
+  }
+
+  .pagination-actions {
+    display: flex;
+    gap: 10px;
+
+    .btn-page {
+      background-color: white;
+      color: $primary-color;
+      border: 1px solid $border-color;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+
+      &:hover:not(:disabled) {
+        background-color: #f0fdf4;
+        border-color: $primary-color;
+      }
+
+      &:disabled {
+        color: #cbd5e1;
+        background-color: #f8fafc;
+        cursor: not-allowed;
+      }
+    }
   }
 }
+

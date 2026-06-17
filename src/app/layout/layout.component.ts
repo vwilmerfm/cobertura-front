@@ -1,4 +1,4 @@
-import {Component, computed, inject, signal} from '@angular/core';
+import {Component, inject, signal} from '@angular/core';
 import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/services/auth.service';
 import { NgOptimizedImage } from '@angular/common';
@@ -15,11 +15,6 @@ export class LayoutComponent {
 
   isSidebarCollapsed = signal(false);
   isCargaMenuOpen = signal(false);
-
-  isSuperAdmin = computed(() => {
-    const user = this.authService.currentUser();
-    return user && user.id_rol === 37;
-  });
 
   toggleSidebar() {
     this.isSidebarCollapsed.update(state => !state);

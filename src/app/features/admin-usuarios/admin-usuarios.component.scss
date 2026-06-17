@@ -541,25 +541,3 @@
     color: white;
   }
 }
-
-.role-select {
-  padding: 4px 8px;
-  font-size: 0.75rem;
-  height: auto;
-  text-transform: uppercase;
-  background-color: #f8f9fa;
-  border: 1px solid #ced4da;
-  max-width: 280px;
-  width: 100%;
-  transition: all 0.2s ease;
-
-  &.sin-accesos {
-    background-color: #fff5f5;
-    border-color: #ffcdd2;
-    color: #c62828;
-
-    &:focus {
-      box-shadow: 0 0 0 2px rgba(229, 57, 53, 0.2);
-    }
-  }
-}

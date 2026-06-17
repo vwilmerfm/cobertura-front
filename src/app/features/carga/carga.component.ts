@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AsignacionService } from '../../core/services/asignacion.service';
-import {AuthService} from '../../core/services/auth.service';
+import {debounceTime, distinctUntilChanged, Subject} from 'rxjs';
 
 const MAPA_ABREVIATURAS: { [key: string]: string } = {
   '01': 'CH',
@@ -26,7 +26,12 @@ const MAPA_ABREVIATURAS: { [key: string]: string } = {
 })
 export class CargaComponent implements OnInit {
   private cargaService = inject(AsignacionService);
-  private authService = inject(AuthService);
+
+  currentPage = signal(1);
+  totalPages = signal(1);
+  totalItems = signal(0);
+
+  searchSubject = new Subject<string>();
 
   isDetalleModalOpen = signal(false);
   brigadaDetalle = signal<any>(null);
@@ -106,6 +111,15 @@ export class CargaComponent implements OnInit {
   ngOnInit() {
     this.cargarDepartamentos();
     this.cargarListaBrigadas();
+
+    this.searchSubject.pipe(
+      debounceTime(400),
+      distinctUntilChanged()
+    ).subscribe(texto => {
+      this.textoBusqueda.set(texto);
+      this.currentPage.set(1);
+      this.cargarListaBrigadas();
+    });
   }
 
   cargarDepartamentos() {
@@ -176,7 +190,7 @@ export class CargaComponent implements OnInit {
   }
 
   onAreaChange() {
-    console.log("cambios en area censal");
+    console.log("cambios");
   }
 
   private resetMpio() {
@@ -221,27 +235,15 @@ export class CargaComponent implements OnInit {
   }
 
   cargarListaBrigadas() {
-    this.cargaService.getBrigadas().subscribe({
-      next: (data) => this.brigadas.set(data),
+    this.cargaService.getBrigadas(this.currentPage(), 8, this.textoBusqueda()).subscribe({
+      next: (response) => {
+        this.brigadas.set(response.data);
+        this.totalItems.set(response.total);
+        this.totalPages.set(response.totalPages);
+      },
       error: (err) => console.error('Error cargando brigadas', err)
     });
   }
-
-  brigadasFiltradas = computed(() => {
-    const texto = this.textoBusqueda().toLowerCase().trim();
-    if (!texto)
-      return this.brigadas();
-
-    return this.brigadas().filter(b => {
-      const codigo = (b.codigo_brigada || '').toLowerCase();
-      const municipio = (b.municipio || '').toLowerCase();
-      const estado = (b.estado || '').toLowerCase();
-
-      return codigo.includes(texto) ||
-        municipio.includes(texto) ||
-        estado.includes(texto);
-    });
-  });
 
   abrirModal() {
     if (this.isFormComplete()) {
@@ -464,8 +466,14 @@ export class CargaComponent implements OnInit {
     this.isHistorialModalOpen.set(false);
   }
 
-  puedeEditar = computed(() => {
-    const user = this.authService.currentUser();
-    return user && (user.id_rol === 32 || user.id_rol === 33);
-  });
+  onSearchInput(event: any) {
+    this.searchSubject.next(event);
+  }
+
+  cambiarPagina(nuevaPagina: number) {
+    if (nuevaPagina >= 1 && nuevaPagina <= this.totalPages()) {
+      this.currentPage.set(nuevaPagina);
+      this.cargarListaBrigadas();
+    }
+  }
 }

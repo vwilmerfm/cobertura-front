@@ -6,8 +6,8 @@
       <h2>Administración de Usuarios - Monitoreo</h2>
     </div>
     <div class="user-controls" style="display: flex; gap: 15px; align-items: center;">
-      <button class="custom-btn btn-outline-white" (click)="irAImportacion()">
-        <i class="bi bi-file-earmark-spreadsheet"></i> Importar Personal
+      <button class="custom-btn btn-outline-white" (click)="volverAlDashboard()">
+        <i class="bi bi-arrow-left-circle"></i> Volver al Inicio
       </button>
 
       <div style="width: 1px; height: 30px; background-color: rgba(255, 255, 255, 0.3);"></div>
@@ -19,11 +19,13 @@
   </header>
 
   <div class="admin-container">
+
     <div class="custom-card mb-20">
       <div class="custom-card-header bg-blue">
         <span><i class="bi bi-person-plus-fill"></i> Agregar desde Active Directory</span>
       </div>
       <div class="custom-card-body">
+
         <div class="search-box">
           <input type="text" class="custom-input" placeholder="Buscar por nombre, apellido o usuario..."
                  [(ngModel)]="terminoBusqueda" (keyup.enter)="buscarEnAD()">
@@ -32,6 +34,7 @@
             @else { <i class="bi bi-search"></i> Buscar }
           </button>
         </div>
+
         @if(resultadosAD().length > 0) {
           <div class="table-responsive mt-15">
             <table class="custom-table">
@@ -66,6 +69,7 @@
               </tbody>
             </table>
           </div>
+
           <div class="custom-pagination">
             <button class="custom-btn btn-outline" (click)="prevPageAD()" [disabled]="pageAD() === 1">Anterior</button>
             <span class="page-info">Página <strong>{{ pageAD() }}</strong> de {{ totalPagesAD() }}</span>
@@ -99,6 +103,7 @@
 
           <div class="modal-body">
             <div class="form-grid">
+
               <div class="form-group">
                 <label>Usuario *</label>
                 <div class="input-icon-wrapper">
@@ -159,11 +164,11 @@
         <table class="custom-table table-hover">
           <thead>
           <tr>
-            <th style="width: 20%;">Usuario</th>
-            <th style="width: 10%; text-align: center;">Origen</th>
-            <th style="width: 35%;">Rol Actual</th>
-            <th style="width: 15%; text-align: center;">Estado</th>
-            <th style="width: 20%;">Creación</th>
+            <th>Usuario</th>
+            <th>Origen</th>
+            <th>Rol Actual</th>
+            <th>Estado</th>
+            <th>Creación</th>
           </tr>
           </thead>
           <tbody>
@@ -175,31 +180,7 @@
                     {{ local.origen_auth }}
                   </span>
                 </td>
-
-                <td>
-                  @if(usuarioActual()?.username === local.username) {
-                    <span class="custom-badge badge-gray">{{ local.rol_nombre | uppercase }}</span>
-                  } @else {
-                    <div style="display: flex; align-items: center; gap: 8px;">
-                      <select class="custom-select role-select"
-                              [ngClass]="{'sin-accesos': local.rol_id === 39}"
-                              (change)="prepararCambioRol(local, $event)">
-                        @for(rol of roles(); track rol.id) {
-                          <option [value]="rol.id"
-                                  [selected]="rol.id === local.rol_id"
-                                  [style.color]="rol.id === 39 ? '#c62828' : '#333'"
-                                  [style.fontWeight]="rol.id === 39 ? 'bold' : 'normal'">
-                            {{ rol.nombre | uppercase }}
-                          </option>
-                        }
-                      </select>
-                      @if(local.rol_id === 39) {
-                        <i class="bi bi-exclamation-triangle-fill text-danger" title="Requiere asignación de rol" style="color: #c62828;"></i>
-                      }
-                    </div>
-                  }
-                </td>
-
+                <td><span class="custom-badge badge-gray">{{ local.rol_nombre | uppercase }}</span></td>
                 <td>
                   @if(usuarioActual()?.username === local.username) {
                     <span class="custom-badge badge-gray w-100" style="display: flex; justify-content: center; opacity: 0.8; padding: 6px;">
@@ -261,13 +242,6 @@
                 ¿Confirmas la creación del usuario local <br>
                 <strong style="color: #1976D2; font-size: 1.2rem;">{{ nuevoAdmin().username }}</strong>?
               }
-              @else if(tipoConfirmacion() === 'ROL') {
-                ¿Estás seguro de cambiar el rol del usuario <br>
-                <strong style="color: #1976D2; font-size: 1.2rem;">{{ usuarioSeleccionadoAD()?.username }}</strong>?<br>
-                <span style="display: block; margin-top: 10px; font-size: 0.9rem; color: #dc3545;">
-                  <i class="bi bi-exclamation-triangle"></i> Sus permisos en el sistema cambiarán inmediatamente.
-                </span>
-              }
               @else {
                 ¿Estás seguro de <strong>{{ usuarioSeleccionadoAD()?.activo ? 'DESACTIVAR' : 'ACTIVAR' }}</strong> <br>
                 al usuario <strong style="color: #1976D2; font-size: 1.2rem;">{{ usuarioSeleccionadoAD()?.username }}</strong>?<br>
@@ -290,5 +264,6 @@
         </div>
       </div>
     }
+
   </div>
 </div>

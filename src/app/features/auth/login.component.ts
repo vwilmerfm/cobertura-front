@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
@@ -11,7 +11,7 @@ import {NgOptimizedImage} from '@angular/common';
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss']
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent {
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
   private router = inject(Router);
@@ -24,18 +24,6 @@ export class LoginComponent implements OnInit {
   isLoading = signal(false);
   errorMessage = signal('');
   mostrarPassword = signal(false);
-
-  mostrarApk = signal(false);
-  urlApk = signal('');
-
-  ngOnInit() {
-    this.authService.getApkConfig().subscribe({
-      next: (config) => {
-        this.mostrarApk.set(config.mostrar);
-        this.urlApk.set(config.url);
-      }
-    });
-  }
 
   onSubmit() {
     if (this.loginForm.invalid) return;

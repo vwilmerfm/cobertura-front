@@ -1,80 +1,123 @@
 <div class="page-container">
+
   <div class="page-header">
-    <div>
-      <h2 class="page-title">Importación Masiva de Personal</h2>
-      <p class="page-subtitle">Registre personal en la base de datos a través de un archivo Excel</p>
-    </div>
+    <h2 class="page-title">{{ textosInterfaz().tituloPagina }}</h2>
+    <button class="btn-outline" (click)="descargarPlantilla()">
+      <i class="bi bi-download"></i> Descargar {{ textosInterfaz().nombrePlantilla }}
+    </button>
   </div>
 
-  <div class="card mb-4">
-    <div class="card-body" style="background-color: #f0fdf4; border-left: 4px solid #16a34a; border-radius: 8px;">
-      <h4 style="color: #166534; margin-top: 0;"><i class="bi bi-info-circle-fill"></i> Instrucciones</h4>
-      <p>Para garantizar una importación adecuada, es necesario que el Excel contenga <strong>exactamente</strong> los siguientes encabezados (respetando mayúsculas y acentos):</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px;">
-        <span class="badge bg-secondary">Nombres</span>
-        <span class="badge bg-secondary">Paterno</span>
-        <span class="badge bg-secondary">Materno</span>
-        <span class="badge bg-secondary">Ci</span>
-        <span class="badge bg-secondary">Expedición</span>
-        <span class="badge bg-secondary">Cargo Actual</span>
-        <span class="badge bg-primary">Departamento</span>
-        <span class="badge bg-primary">Provincia</span>
-        <span class="badge bg-primary">Municipio</span>
-        <span class="badge bg-primary">Área Censal</span>
-      </div>
-      <button class="btn-outline" (click)="descargarFormato()">
-        <i class="bi bi-file-earmark-arrow-down-fill"></i> Descargar Plantilla Excel
-      </button>
-    </div>
+  <div class="tabs-header">
+    <button class="btn-tab" [class.active]="currentTab() === 'personal'" (click)="setTab('personal')">
+      <i class="bi bi-people"></i> Personal
+    </button>
+    <button class="btn-tab" [class.active]="currentTab() === 'brigadas'" (click)="setTab('brigadas')">
+      <i class="bi bi-box-seam"></i> Brigadas
+    </button>
   </div>
 
-  <div class="card table-card mb-4">
-    <div class="card-header">
-      <h3 class="card-title">Seleccionar Archivo para Carga</h3>
-    </div>
-    <div class="card-body text-center py-5">
-      <input type="file" id="fileInput" (change)="onFileSelected($event)" accept=".xlsx, .xls" style="display: none;">
+  <div class="upload-card">
+    @if (!archivoSeleccionado()) {
+      <div class="upload-area"
+           [class.drag-active]="isDragging()"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave($event)"
+           (drop)="onDrop($event)"
+           (click)="fileInput.click()">
 
-      <label for="fileInput" class="btn-outline" style="cursor: pointer; display: inline-block; padding: 20px 40px; border-style: dashed; border-width: 2px;">
-        <i class="bi bi-cloud-arrow-up-fill" style="font-size: 2rem; display: block; margin-bottom: 10px; color: #2d5a31;"></i>
-        {{ archivoSeleccionado() ? archivoSeleccionado()?.name : 'Haz clic para seleccionar el archivo Excel' }}
-      </label>
-
-      <div class="mt-4">
-        <button class="btn-success" (click)="procesarArchivo()" [disabled]="!archivoSeleccionado() || isUploading()">
-          @if (isUploading()) {
-            <span class="spinner-border spinner-border-sm"></span> Procesando base de datos...
-          } @else {
-            <i class="bi bi-database-add"></i> Importar Registros
-          }
-        </button>
+        <i class="bi bi-cloud-arrow-up upload-icon"></i>
+        <div class="upload-text">
+          <h3>{{ textosInterfaz().textoDragDrop }}</h3>
+          <p>o haga clic para examinar su equipo</p>
+          <p class="upload-hint">{{ textosInterfaz().textoSecundario }}</p>
+        </div>
       </div>
-    </div>
+    } @else {
+      <div class="file-info">
+        <i class="bi bi-file-earmark-excel excel-icon"></i>
+        <p>{{ archivoSeleccionado()?.name }}</p>
+
+        <div class="action-buttons">
+          <button class="btn-outline cancel-btn" (click)="archivoSeleccionado.set(null)" [disabled]="isUploading()">
+            Cancelar
+          </button>
+          <button class="btn-primary" (click)="procesarArchivo()" [disabled]="isUploading()">
+            @if (isUploading()) {
+              <span class="spinner-border spinner-border-sm"></span> Procesando...
+            } @else {
+              <i class="bi bi-upload"></i> Importar Archivo
+            }
+          </button>
+        </div>
+      </div>
+    }
+    <input type="file" #fileInput hidden accept=".xlsx, .xls" (change)="onFileSelected($event)">
   </div>
 
   @if (mensajeExito() || erroresLista().length > 0) {
-    <div class="card table-card">
-      <div class="card-header">
-        <h3 class="card-title">Resultados de la Operación</h3>
-      </div>
-      <div class="card-body">
-
-        @if (mensajeExito()) {
-          <div class="alert alert-success mb-3" style="background-color: #dcfce7; color: #166534; padding: 15px; border-radius: 6px;">
-            <i class="bi bi-check-circle-fill"></i> <strong>{{ mensajeExito() }}</strong>
+    <div class="status-card">
+      @if (mensajeExito()) {
+        <div class="alert alert-success">
+          <i class="bi bi-check-circle-fill"></i>
+          <div>
+            <h4>¡Operación Exitosa!</h4>
+            <p>{{ mensajeExito() }}</p>
           </div>
-        }
+        </div>
+      }
 
-        @if (erroresLista().length > 0) {
-          <div class="alert alert-danger" style="padding: 15px; border-radius: 6px;">
-            <h5 style="margin-top: 0; color: #991b1b;"><i class="bi bi-exclamation-triangle-fill"></i> Observaciones encontradas:</h5>
-            <ul style="margin-bottom: 0; padding-left: 20px;">
-              @for (err of erroresLista(); track $index) {
-                <li>{{ err }}</li>
+      @if (erroresLista().length > 0) {
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <div>
+            <h4>Se encontraron los siguientes errores:</h4>
+            <ul>
+              @for (error of erroresLista(); track $index) {
+                <li>{{ error }}</li>
               }
             </ul>
           </div>
-        }
+        </div>
+      }
+    </div>
+  }
+
+  @if (currentTab() === 'brigadas' && resultadosBrigadas().length > 0) {
+    <div class="card mt-4">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <h3 class="card-title m-0">Resumen de Importación</h3>
+        <button class="btn-success" (click)="exportarResultados()">
+          <i class="bi bi-file-earmark-excel"></i> Exportar Resultados
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="modern-table">
+          <thead>
+          <tr>
+            <th style="width: 10%;">Fila Excel</th>
+            <th style="width: 35%;">Ubicación</th>
+            <th style="width: 25%;">Código Generado</th>
+            <th style="width: 10%;" class="text-center">Estado</th>
+            <th style="width: 20%;">Mensaje</th>
+          </tr>
+          </thead>
+          <tbody>
+            @for (r of resultadosBrigadas(); track r.fila) {
+              <tr>
+                <td>{{ r.fila }}</td>
+                <td>{{ r.departamento }} > {{ r.municipio }}</td>
+                <td><strong>{{ r.codigo_brigada }}</strong></td>
+                <td>
+                  <span class="badge" [class.badge-success]="r.estado === 'Éxito'" [class.badge-danger]="r.estado === 'Error'">
+                    {{ r.estado }}
+                  </span>
+                </td>
+                <td [class.text-danger]="r.estado === 'Error'">{{ r.mensaje }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
       </div>
     </div>
   }

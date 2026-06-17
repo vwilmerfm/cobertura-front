@@ -12,9 +12,9 @@ import { PersonalComponent } from './features/personal/personal.component';
 import { CargaComponent } from './features/carga/carga.component';
 import { SeguimientoComponent } from './features/seguimiento/seguimiento.component';
 import { ReportesComponent } from './features/reportes/reportes.component';
+import {ImportacionComponent} from './features/importacion/importacion.component';
 import {Cobertura } from './features/cobertura/cobertura';
 import {adminGuard} from './core/guards/admin.guard';
-import {roleGuard} from './core/guards/role.guard';
 
 export const routes: Routes = [
   {
@@ -30,12 +30,10 @@ export const routes: Routes = [
   {
     path: '',
     component: LayoutComponent,
-    canActivate: [roleGuard],
-    data: { roles: [32, 33, 34, 35, 36, 38, 39, 40] },
+    canActivate: [authGuard],
     children: [
       {
-        path: 'dashboard',
-        component: DashboardComponent
+        path: 'dashboard',component: DashboardComponent
       },
       { path: 'geo-ejemplo', component: Cobertura },
       { path: 'ambientes', component: AmbientesComponent },
@@ -47,12 +45,7 @@ export const routes: Routes = [
       },
       { path: 'seguimiento', component: SeguimientoComponent },
       { path: 'reportes', component: ReportesComponent, title: 'Reporte de Personal - Monitoreo' },
-      {
-        path: 'importacion',
-        loadComponent: () => import('./features/importacion/importacion.component').then(m => m.ImportacionComponent),
-        canActivate: [roleGuard],
-        data: { roles: [37] }
-      },
+      { path: 'importacion', component: ImportacionComponent },
 
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]

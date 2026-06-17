@@ -1,7 +1,5 @@
 # Monitoreo
 
-![Iniciar](screenshots/mobile.png)
-
 ![Importar](screenshots/personal.png)
 
 ## Development server

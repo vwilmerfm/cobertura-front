@@ -15,48 +15,46 @@
     </div>
 
     <nav class="sidebar-menu">
-      @if (!isSuperAdmin()) {
-        <a routerLink="/dashboard" routerLinkActive="active" class="menu-item">
-          <i class="bi bi-speedometer2"></i> <span class="menu-text">Dashboard</span>
-        </a>
-        <a routerLink="/geo-ejemplo" routerLinkActive="active" class="menu-item">
-          <i class="bi bi-geo-alt-fill"></i> <span class="menu-text">Cobertura Geoespacial</span>
-        </a>
-        <a routerLink="/ambientes" routerLinkActive="active" class="menu-item">
-          <i class="bi bi-building"></i> <span class="menu-text">Ambientes y Seguimiento</span>
-        </a>
-        <a routerLink="/personal" routerLinkActive="active" class="menu-item">
-          <i class="bi bi-people-fill"></i> <span class="menu-text">Gestión de Personal Tec</span>
+      <a routerLink="/dashboard" routerLinkActive="active" class="menu-item">
+        <i class="bi bi-speedometer2"></i> <span class="menu-text">Dashboard</span>
+      </a>
+      <a routerLink="/geo-ejemplo" routerLinkActive="active" class="menu-item">
+        <i class="bi bi-geo-alt-fill"></i> <span class="menu-text">Cobertura Geoespacial</span>
+      </a>
+      <a routerLink="/ambientes" routerLinkActive="active" class="menu-item">
+        <i class="bi bi-building"></i> <span class="menu-text">Ambientes y Seguimiento</span>
+      </a>
+      <a routerLink="/personal" routerLinkActive="active" class="menu-item">
+        <i class="bi bi-people-fill"></i> <span class="menu-text">Gestión de Personal Tec</span>
+      </a>
+
+      <div class="nav-item-has-children" [class.open]="isCargaMenuOpen()">
+
+        <a class="menu-item" (click)="toggleCargaMenu()" style="cursor: pointer;">
+          <i class="bi bi-list-task"></i>
+          <span class="menu-text">Formación y Brigada</span>
+          <i class="bi bi-chevron-down chevron-icon"></i>
         </a>
 
-        <div class="nav-item-has-children" [class.open]="isCargaMenuOpen()">
-          <a class="menu-item" (click)="toggleCargaMenu()" style="cursor: pointer;">
-            <i class="bi bi-list-task"></i>
-            <span class="menu-text">Formación y Brigada</span>
-            <i class="bi bi-chevron-down chevron-icon"></i>
+        <div class="submenu">
+          <a routerLink="/carga/formacion" routerLinkActive="active" class="submenu-item">
+            <i class="bi bi-dash"></i> <span class="menu-text">Asignación de Personal</span>
           </a>
-          <div class="submenu">
-            <a routerLink="/carga/formacion" routerLinkActive="active" class="submenu-item">
-              <i class="bi bi-dash"></i> <span class="menu-text">Asignación de Personal</span>
-            </a>
-            <a routerLink="/asignacion/asignacion-carga" routerLinkActive="active" class="submenu-item">
-              <i class="bi bi-dash"></i> <span class="menu-text">Asignación de Trabajo</span>
-            </a>
-          </div>
+          <a routerLink="/asignacion/asignacion-carga" routerLinkActive="active" class="submenu-item">
+            <i class="bi bi-dash"></i> <span class="menu-text">Asignación de Trabajo</span>
+          </a>
         </div>
 
-        <a routerLink="/seguimiento" routerLinkActive="active" class="menu-item">
-          <i class="bi bi-person-lines-fill"></i> <span class="menu-text">Seguimiento al Personal</span>
-        </a>
-        <a routerLink="/reportes" routerLinkActive="active" class="menu-item">
-          <i class="bi bi-bar-chart-fill"></i> <span class="menu-text">Ranking y reportes</span>
-        </a>
-      }
-      @else {
-        <a routerLink="/importacion" routerLinkActive="active" class="menu-item">
-          <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span class="menu-text">Importar Personal</span>
-        </a>
-      }
+      </div>
+      <a routerLink="/seguimiento" routerLinkActive="active" class="menu-item">
+        <i class="bi bi-person-lines-fill"></i> <span class="menu-text">Seguimiento al Personal</span>
+      </a>
+      <a routerLink="/reportes" routerLinkActive="active" class="menu-item">
+        <i class="bi bi-bar-chart-fill"></i> <span class="menu-text">Ranking y reportes</span>
+      </a>
+      <a routerLink="/importacion" routerLinkActive="active" class="menu-item">
+        <i class="bi bi-file-earmark-spreadsheet-fill"></i> <span class="menu-text">Importar Personal</span>
+      </a>
     </nav>
 
     <div class="sidebar-footer">
@@ -75,13 +73,6 @@
         <button class="btn-menu-toggle" (click)="toggleSidebar()">
           <i class="bi bi-list"></i>
         </button>
-
-        @if (isSuperAdmin()) {
-          <button class="btn-navbar-action" routerLink="/admin-usuarios" title="Gestión de Usuarios">
-            <i class="bi bi-shield-lock-fill"></i>
-            <span class="action-text">Usuarios</span>
-          </button>
-        }
       </div>
 
       <div class="navbar-right">

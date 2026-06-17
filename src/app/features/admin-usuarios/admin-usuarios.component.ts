@@ -60,9 +60,8 @@ export class AdminUsuariosComponent implements OnInit {
 
   showConfirmModal = signal(false);
   usuarioSeleccionadoAD = signal<any>(null);
-  tipoConfirmacion = signal<'AD' | 'LOCAL' | 'ESTADO' | 'ROL'>('AD');
+  tipoConfirmacion = signal<'AD' | 'LOCAL' | 'ESTADO'>('AD');
   busquedaRealizada = signal(false);
-  nuevoRolSeleccionado = signal<number | null>(null);
 
   ngOnInit(): void {
     const userStr = localStorage.getItem('user');
@@ -74,10 +73,6 @@ export class AdminUsuariosComponent implements OnInit {
   }
 
   volverAlDashboard(): void { this.router.navigate(['/']); }
-
-  irAImportacion(): void {
-    this.router.navigate(['/importacion']);
-  }
 
   onFiltroLocalChange(): void { this.pageLocal.set(1); }
 
@@ -112,6 +107,7 @@ export class AdminUsuariosComponent implements OnInit {
 
     this.usuarioService.buscarUsuariosAD(termino).subscribe({
       next: (data) => {
+        // Por defecto pre-seleccionamos el rol 34 (Operativo) para los nuevos
         const procesados = data.map(u => ({ ...u, selectedRole: 34, isSaving: false }));
         this.resultadosAD.set(procesados);
         this.isSearching.set(false);
@@ -149,8 +145,6 @@ export class AdminUsuariosComponent implements OnInit {
   cerrarConfirmModal(): void {
     this.showConfirmModal.set(false);
     this.usuarioSeleccionadoAD.set(null);
-    this.nuevoRolSeleccionado.set(null);
-    this.cargarUsuariosLocales();
   }
 
   prepararGuardarLocal(): void {
@@ -166,7 +160,6 @@ export class AdminUsuariosComponent implements OnInit {
   confirmarAccion(): void {
     if (this.tipoConfirmacion() === 'AD') this.ejecutarAgregarAD();
     else if (this.tipoConfirmacion() === 'LOCAL') this.ejecutarGuardarLocal();
-    else if (this.tipoConfirmacion() === 'ROL') this.ejecutarCambioRol();
     else this.ejecutarCambioEstado();
   }
 
@@ -190,9 +183,7 @@ export class AdminUsuariosComponent implements OnInit {
 
   private ejecutarAgregarAD(): void {
     const user = this.usuarioSeleccionadoAD();
-
-    if (!user)
-      return;
+    if (!user) return;
 
     user.isSaving = true;
     this.cerrarConfirmModal();
@@ -239,36 +230,5 @@ export class AdminUsuariosComponent implements OnInit {
 
   cerrarSesion(): void {
     this.authService.logout();
-  }
-
-  prepararCambioRol(usuario: any, event: Event): void {
-    const target = event.target as HTMLSelectElement;
-    this.nuevoRolSeleccionado.set(Number(target.value));
-    this.usuarioSeleccionadoAD.set(usuario);
-    this.tipoConfirmacion.set('ROL');
-    this.showConfirmModal.set(true);
-  }
-
-  private ejecutarCambioRol(): void {
-    const user = this.usuarioSeleccionadoAD();
-    const nuevoRol = this.nuevoRolSeleccionado();
-
-    if (!user || !nuevoRol)
-      return;
-
-    this.cerrarConfirmModal();
-
-    const payload = {
-      rol_id: nuevoRol,
-      activo: user.activo
-    };
-
-    this.usuarioService.actualizarUsuario(user.id, payload).subscribe({
-      next: () => this.cargarUsuariosLocales(),
-      error: (err) => {
-        alert(err.error?.error || 'Error al actualizar el rol del usuario.');
-        this.cargarUsuariosLocales();
-      }
-    });
   }
 }

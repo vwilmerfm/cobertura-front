@@ -6,27 +6,17 @@ export const roleGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  const expectedRoles = (route.data['roles'] as number[]) || [];
-  const currentUser = authService.currentUser();
+  const expectedRoles = route.data['roles'] as Array<string>;
 
-  const url = state.url;
+  const currentRole = authService.userRole();
 
-  if (currentUser && expectedRoles.includes(currentUser.id_rol)) {
+  if (currentRole && expectedRoles.includes(currentRole)) {
     return true;
   }
 
-  const isImportacion = url.includes('/importacion');
-  const isDashboard = url.includes('/dashboard');
+  console.warn('Acceso denegado: El rol actual no tiene permisos para esta sección.');
 
-  if (currentUser?.id_rol === 37) {
-    if (isImportacion)
-      return true;
+  router.navigate(['/dashboard']);
 
-    return router.createUrlTree(['/importacion']);
-  }
-
-  if (isDashboard)
-    return true;
-
-  return router.createUrlTree(['/dashboard']);
+  return false;
 };
