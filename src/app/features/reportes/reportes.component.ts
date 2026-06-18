@@ -62,12 +62,11 @@ export class ReportesComponent implements OnInit {
 
   buscarReporte() {
     const idDepto = this.selectedDepto()?.id;
-    const codProv = this.selectedMpio()?.codigo_prov;
     const codMpio = this.selectedMpio()?.codigo_mpio;
 
     this.isLoading.set(true);
 
-    this.reportesService.getReportePersonal(idDepto, codProv, codMpio).subscribe({
+    this.reportesService.getReportePersonal(idDepto, codMpio).subscribe({
       next: (data) => {
         this.resultados.set(data);
         this.busquedaRealizada.set(true);
@@ -82,12 +81,11 @@ export class ReportesComponent implements OnInit {
 
   descargarExcel() {
     const idDepto = this.selectedDepto()?.id;
-    const codProv = this.selectedMpio()?.codigo_prov;
     const codMpio = this.selectedMpio()?.codigo_mpio;
 
     this.isDownloading.set(true);
 
-    this.reportesService.descargarExcel(idDepto, codProv, codMpio).subscribe({
+    this.reportesService.descargarExcel(idDepto, codMpio).subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');

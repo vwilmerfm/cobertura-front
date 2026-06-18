@@ -43,6 +43,7 @@ export class ImportacionComponent {
         nombrePlantilla: 'Plantilla Brigadas'
       };
     } else {
+      // Para el hipotético 3er tab
       return {
         tituloPagina: 'Importación de Otros Datos',
         textoDragDrop: 'Arrastre y suelte el archivo correspondiente aquí',
@@ -100,6 +101,17 @@ export class ImportacionComponent {
     });
   }
 
+  descargarFormato() {
+    const link = document.createElement('a');
+    link.href = '/formato_sugerencia.xlsx';
+    link.download = 'formato_personal_censal.xlsx';
+    link.target = '_blank';
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
   setTab(tab: TabType) {
     this.currentTab.set(tab);
     this.archivoSeleccionado.set(null);
@@ -107,6 +119,21 @@ export class ImportacionComponent {
     this.mensajeExito.set('');
     this.resultadosBrigadas.set([]);
   }
+
+  // descargarPlantilla() {
+  //   if (this.currentTab() === 'brigadas') {
+  //     this.importService.descargarPlantillaBrigadas().subscribe(blob => {
+  //       const url = window.URL.createObjectURL(blob);
+  //       const a = document.createElement('a');
+  //       a.href = url;
+  //       a.download = 'formato_brigada.xlsx';
+  //       a.click();
+  //       window.URL.revokeObjectURL(url);
+  //     });
+  //   } else {
+  //     console.log("Tab, diferente a brigadas.")
+  //   }
+  // }
 
   descargarPlantilla() {
     if (this.currentTab() === 'personal') {
@@ -159,11 +186,30 @@ export class ImportacionComponent {
     });
   }
 
+  // exportarResultados() {
+  //   const data = this.resultadosBrigadas();
+  //
+  //   if (!data.length)
+  //     return;
+  //
+  //   const cabeceras = ['Fila', 'Departamento', 'Municipio', 'Área', 'Código Creado', 'Estado', 'Detalle'];
+  //   const filasCSV = data.map(r =>
+  //     [r.fila, r.departamento, r.municipio, r.area, r.codigo_brigada, r.estado, r.mensaje].join(',')
+  //   );
+  //
+  //   const csvContent = "data:text/csv;charset=utf-8," + cabeceras.join(',') + "\n" + filasCSV.join('\n');
+  //   const encodedUri = encodeURI(csvContent);
+  //   const link = document.createElement("a");
+  //   link.setAttribute("href", encodedUri);
+  //   link.setAttribute("download", "resultado_creacion_brigadas.csv");
+  //   document.body.appendChild(link);
+  //   link.click();
+  //   document.body.removeChild(link);
+  // }
+
   exportarResultados() {
     const data = this.resultadosBrigadas();
-
-    if (!data.length)
-      return;
+    if (!data.length) return;
 
     const datosParaExcel = data.map(r => ({
       'Fila Excel': r.fila,
@@ -224,4 +270,5 @@ export class ImportacionComponent {
       }
     }
   }
+
 }

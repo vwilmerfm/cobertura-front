@@ -23,6 +23,7 @@ export class LoginComponent {
 
   isLoading = signal(false);
   errorMessage = signal('');
+
   mostrarPassword = signal(false);
 
   onSubmit() {
@@ -32,16 +33,9 @@ export class LoginComponent {
     this.errorMessage.set('');
 
     this.authService.login(this.loginForm.value).subscribe({
-      next: (res) => {
+      next: () => {
         this.isLoading.set(false);
-
-        const user = res.user;
-
-        if (user && user.id_rol === 37) {
-          this.router.navigate(['/admin-usuarios']);
-        } else {
-          this.router.navigate(['/']);
-        }
+        this.router.navigate(['/geo-ejemplo']);
       },
       error: (err) => {
         this.isLoading.set(false);

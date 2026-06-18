@@ -1,0 +1,7 @@
+@if (currentUser()) {
+  <div class="user-profile">
+    <span class="username">{{ currentUser()?.username }}</span>
+    <span class="role-badge">{{ currentUser()?.role }}</span>
+  </div>
+}
+<!--<button class="btn-logout" (click)="cerrarSesion()">Cerrar Sesión</button>-->

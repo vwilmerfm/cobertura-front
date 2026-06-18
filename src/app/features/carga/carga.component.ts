@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { AsignacionService } from '../../core/services/asignacion.service';
-import {debounceTime, distinctUntilChanged, Subject} from 'rxjs';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 
 const MAPA_ABREVIATURAS: { [key: string]: string } = {
   '01': 'CH',

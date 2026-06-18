@@ -15,8 +15,8 @@ export const roleGuard: CanActivateFn = (route, state) => {
   }
 
   console.warn('Acceso denegado: El rol actual no tiene permisos para esta sección.');
-
-  router.navigate(['/dashboard']);
+  // Aquí lo ideal es mandarlo a su dashboard principal, por ejemplo el mapa
+  router.navigate(['/geo-ejemplo']);
 
   return false;
 };

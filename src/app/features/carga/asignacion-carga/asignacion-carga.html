@@ -46,30 +46,6 @@
   
     <div class="cuadrante cuadrante-1">
       <h3>Seleccionar Brigada</h3>
-      
-      <!-- Fechas y botón en una sola línea -->
-      <div class="fecha-section-inline">
-        <div class="fecha-item">
-          <label>Fecha inicio</label>
-          <input type="date"
-            [ngModel]="fechaInicio()"
-            (ngModelChange)="fechaInicio.set($event); fechaFin.set('')" />
-        </div>
-        <div class="fecha-item">
-          <label>Fecha fin</label>
-          <input type="date"
-            [ngModel]="fechaFin()"
-            [min]="fechaInicio()"
-            [disabled]="!fechaInicio()"
-            (ngModelChange)="fechaFin.set($event)" />
-        </div>
-        <button class="btn-excel btn-asignar"
-          [disabled]="!puedeAsignar()"
-          (click)="asignarSector()">
-          {{ isLoading() ? 'Guardando...' : 'Asignar' }}
-        </button>
-      </div>
-      
       <input
         type="text"
         class="search-input"
@@ -120,6 +96,31 @@
             }
           </tbody>
         </table>
+      </div>
+
+    
+      <div class="fecha-section">
+        <div class="fecha-inputs">
+          <div class="fecha-item">
+            <label>Fecha inicio</label>
+            <input type="date"
+              [ngModel]="fechaInicio()"
+              (ngModelChange)="fechaInicio.set($event); fechaFin.set('')" />
+          </div>
+          <div class="fecha-item">
+            <label>Fecha fin</label>
+            <input type="date"
+              [ngModel]="fechaFin()"
+              [min]="fechaInicio()"
+              [disabled]="!fechaInicio()"
+              (ngModelChange)="fechaFin.set($event)" />
+          </div>
+        </div>
+        <button class="btn-excel"
+          [disabled]="!puedeAsignar()"
+          (click)="asignarSector()">
+          {{ isLoading() ? 'Guardando...' : 'Asignar De Sector' }}
+        </button>
       </div>
     </div>
 
